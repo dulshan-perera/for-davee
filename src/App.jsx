@@ -114,6 +114,112 @@ function Photo({ src, alt, className = "" }) {
   );
 }
 
+function IntroCarousel() {
+  const slides = [
+    {
+      src: "/gallery/davee-gallery-07.png",
+      alt: "Daveena in a blue dress in the garden",
+      note: "Just being you",
+    },
+    {
+      src: "/gallery/davee-gallery-01.jpg",
+      alt: "Daveena in a white outfit",
+      note: "Simply beautiful",
+    },
+    {
+      src: "/gallery/davee-gallery-02.jpg",
+      alt: "Daveena in a white dress",
+      note: "A little sunshine",
+    },
+    {
+      src: "/gallery/davee-gallery-04.jpg",
+      alt: "Daveena on a casual day out",
+      note: "Effortlessly her",
+    },
+    {
+      src: "/gallery/davee-hero-02.png",
+      alt: "Daveena outdoors",
+      note: "A favourite view",
+    },
+    {
+      src: "/gallery/davee-gallery-06.png",
+      alt: "Daveena by the beach",
+      note: "A little magic",
+    },
+    {
+      src: "/gallery/davee-letter-portrait.webp",
+      alt: "Daveena by the beach",
+      note: "A little magic",
+    },
+    {
+      src: "/gallery/davee-gallery-11.jpg",
+      alt: "Daveena by the beach",
+      note: "A little magic",
+    },
+  ];
+  const [active, setActive] = useState(0);
+  const move = (direction) =>
+    setActive(
+      (current) => (current + direction + slides.length) % slides.length,
+    );
+  const previous = slides[(active - 1 + slides.length) % slides.length];
+  const next = slides[(active + 1) % slides.length];
+
+  return (
+    <div
+      className="intro-carousel"
+      aria-label="A little collection of Davee photographs"
+    >
+      <button
+        className="carousel-arrow carousel-prev"
+        onClick={() => move(-1)}
+        aria-label="Previous photo"
+      >
+        ‹
+      </button>
+      <div className="carousel-side carousel-side-prev">
+        <Photo src={previous.src} alt={previous.alt} />
+      </div>
+      <motion.figure
+        className="carousel-main"
+        key={slides[active].src}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        <Photo src={slides[active].src} alt={slides[active].alt} />
+        <figcaption>
+          <span>{slides[active].note.toUpperCase()}</span>
+          <span>♡</span>
+        </figcaption>
+      </motion.figure>
+      <div className="carousel-side carousel-side-next">
+        <Photo src={next.src} alt={next.alt} />
+      </div>
+      <button
+        className="carousel-arrow carousel-next"
+        onClick={() => move(1)}
+        aria-label="Next photo"
+      >
+        ›
+      </button>
+      <div
+        className="carousel-pagination"
+        aria-label={`Photo ${active + 1} of ${slides.length}`}
+      >
+        {slides.map((slide, index) => (
+          <button
+            key={slide.src}
+            className={index === active ? "active" : ""}
+            onClick={() => setActive(index)}
+            aria-label={`Show photo ${index + 1}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [letterOpen, setLetterOpen] = useState(false);
 
@@ -167,70 +273,29 @@ function App() {
         </motion.div>
 
         <motion.div
-          className="intro-grid"
+          className="intro-feature"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeUp}
         >
-          <h2>
-            For the girl who makes
-            <br />
-            ordinary days feel <em>special.</em>
-          </h2>
-
-          <div className="intro-note">
-            <span className="tiny-star">✳</span>
-            <p>
-              Today is a day to celebrate you — your laugh, your kindness, your
-              little quirks, and all the things that make you, you.
-            </p>
+          <div className="intro-copy">
+            <h2>
+              For the girl who makes ordinary days feel <em>special.</em>
+            </h2>
+            <div className="intro-note">
+              <span className="intro-note-label">A LITTLE NOTE FOR YOU</span>
+              <p>
+                Today is a day to celebrate you — your laugh, your kindness,
+                your little quirks, and all the things that make you, you.
+              </p>
+              <span className="intro-caption">
+                A little reminder of how lovely you are.
+              </span>
+            </div>
           </div>
+          <IntroCarousel />
         </motion.div>
-      </section>
-
-      {/* DAVEENA'S GALLERY */}
-      <section className="gallery-section section" id="gallery">
-        <div className="section-kicker">
-          <span>02 / A FEW FAVOURITE THINGS</span>
-          <span className="fine-line" />
-        </div>
-
-        <div className="gallery-heading">
-          <h2>
-            A little collection
-            <br />
-            of <em>you.</em>
-          </h2>
-
-          <p>
-            Some moments deserve to be kept a little closer. Here are a few of
-            my favourites.
-          </p>
-        </div>
-
-        <div className="gallery-grid">
-          {gallery.map((item, index) => (
-            <motion.figure
-              key={item.src}
-              className={`gallery-card card-${index + 1}`}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                delay: (index % 3) * 0.08,
-                duration: 0.6,
-              }}
-            >
-              <Photo src={item.src} alt={item.alt} />
-
-              <figcaption>
-                <span>{item.note}</span>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </div>
       </section>
 
       {/* OUR MEMORIES */}
@@ -275,57 +340,104 @@ function App() {
         </div>
       </section>
 
-      {/* LETTER */}
-      <section className="letter-section section">
-        <div className="letter-card">
-          <span className="letter-flower">✿</span>
+      {/* LETTER + BIRTHDAY FILM */}
+      <section
+        className={`letter-section section ${letterOpen ? "letter-is-open" : ""}`}
+      >
+        <div className={`letter-experience ${letterOpen ? "is-open" : ""}`}>
+          <div className="letter-panel">
+            <div className="letter-panel-wash" />
+            <div className="letter-panel-content">
+              <Heart className="letter-flower" size={25} strokeWidth={1.5} />
 
-          <p className="eyebrow">A NOTE FOR YOU</p>
+              <p className="eyebrow">A LITTLE SOMETHING FROM ME</p>
 
-          <h2>
-            Just a little
-            <br />
-            <em>something</em> from me.
-          </h2>
+              <h2>
+                Just a little
+                <br />
+                <em>something</em> from me.
+              </h2>
 
-          <p className="letter-teaser">
-            Because some things are better said from the heart.
-          </p>
+              {!letterOpen && (
+                <p className="letter-teaser">
+                  Because some things are better said from the heart.
+                </p>
+              )}
 
-          <button
-            className="letter-button"
-            onClick={() => setLetterOpen(!letterOpen)}
-            aria-expanded={letterOpen}
-          >
-            {letterOpen ? "Close your letter" : "Open your letter"}
-            <span>♡</span>
-          </button>
+              <button
+                className="letter-button"
+                onClick={() => setLetterOpen((open) => !open)}
+                aria-expanded={letterOpen}
+              >
+                {letterOpen ? "Close your letter" : "Open your letter"}
+                <span>♡</span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {letterOpen && (
+                  <motion.div
+                    className="letter-content"
+                    initial={{ opacity: 0, height: 0, y: 12 }}
+                    animate={{ opacity: 1, height: "auto", y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: 12 }}
+                    transition={{ duration: 0.55, ease: "easeInOut" }}
+                  >
+                    <p>My dear Davee,</p>
+
+                    <p>
+                      Happy birthday, beautiful. I hope this year brings you the
+                      kind of happiness that stays, the kind of moments you wish
+                      would last a little longer, and all the little things your
+                      heart has been hoping for.
+                    </p>
+
+                    <p>
+                      Keep being wonderfully, unapologetically you. You deserve
+                      to feel celebrated today and every day.
+                    </p>
+
+                    <p className="letter-signoff">With love, always ♡</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
 
           <AnimatePresence>
             {letterOpen && (
-              <motion.div
-                className="letter-content"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.5 }}
+              <motion.aside
+                className="letter-film-panel"
+                initial={{ opacity: 0, x: 70 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 70 }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                aria-label="A little birthday film for Davee"
               >
-                <p>My dear Davee,</p>
+                <div className="letter-film-heading">
+                  <p className="eyebrow">A LITTLE FILM FOR YOU</p>
+                  <span className="letter-film-caption">
+                    A few moments, just for you.
+                  </span>
+                </div>
 
-                <p>
-                  Happy birthday, beautiful. I hope this year brings you the
-                  kind of happiness that stays, the kind of moments you wish
-                  would last a little longer, and all the little things your
-                  heart has been hoping for.
+                <div className="letter-film-frame">
+                  <video
+                    key={
+                      letterOpen ? "birthday-film-open" : "birthday-film-closed"
+                    }
+                    src="/video/davee-birthday-video.mp4"
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    aria-label="Birthday video for Davee"
+                  />
+                </div>
+
+                <p className="letter-film-footnote">
+                  A moment to keep, and replay whenever you like.
                 </p>
-
-                <p>
-                  Keep being wonderfully, unapologetically you. You deserve to
-                  feel celebrated today and every day.
-                </p>
-
-                <p className="letter-signoff">With love, always ♡</p>
-              </motion.div>
+              </motion.aside>
             )}
           </AnimatePresence>
         </div>
