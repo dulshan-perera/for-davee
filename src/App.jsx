@@ -63,34 +63,74 @@ const gallery = [
 
 const memories = [
   {
-    src: "/memories/davee-memory-02-city-outing-natural-enhanced.jpg",
-    alt: "A city outing together",
-    note: "Little adventures",
+    src: "/memories/memories-01.png",
+    alt: "A quiet, candid moment together",
+    note: "The little moments I keep close",
   },
   {
-    src: "/memories/davee-memory-03-white-outfits-natural-enhanced.jpg",
+    src: "/memories/memories-02.jpg",
+    alt: "A day out together",
+    note: "A day worth remembering",
+  },
+  {
+    src: "/memories/memories-03.jpg",
     alt: "A photograph together in white outfits",
     note: "Us, being us",
   },
   {
-    src: "/memories/04-beach-memory-together.jpg",
-    alt: "A beach memory together",
-    note: "Days worth remembering",
+    src: "/memories/memories-04.jpg",
+    alt: "A beachside memory together",
+    note: "A little sunshine, a lot of us",
   },
   {
-    src: "/memories/05-dancing-candid.jpg",
-    alt: "A candid dancing moment together",
-    note: "The silly little moments",
+    src: "/memories/memories-05.jpg",
+    alt: "A playful moment together",
+    note: "Never a dull moment",
   },
   {
-    src: "/memories/06-walking-together.jpg",
-    alt: "Walking together",
-    note: "Side by side",
+    src: "/memories/memories-06.jpg",
+    alt: "A dressed-up evening together",
+    note: "All dressed up",
   },
   {
-    src: "/memories/graduation.jpg",
-    alt: "A graduation memory",
-    note: "Proud moments",
+    src: "/memories/memories-08.jpg",
+    alt: "A day spent exploring together",
+    note: "Another little adventure",
+  },
+  {
+    src: "/memories/memories-09.jpg",
+    alt: "A relaxed moment together beside a car",
+    note: "Another day, another memory",
+  },
+  {
+    src: "/memories/memories-10.png",
+    alt: "A special graduation memory together",
+    note: "A moment to be proud of",
+  },
+  {
+    src: "/memories/memories-11.png",
+    alt: "A dressed-up photograph together",
+    note: "A lovely day together",
+  },
+  {
+    src: "/memories/memories-12.jpg",
+    alt: "A little café date together",
+    note: "Our little coffee moments",
+  },
+  {
+    src: "/memories/memories-13.jpg",
+    alt: "A close selfie together",
+    note: "Just the two of us",
+  },
+  {
+    src: "/memories/memories-14.jpg",
+    alt: "Another candid selfie together",
+    note: "A favourite kind of company",
+  },
+  {
+    src: "/memories/memories-15.png",
+    alt: "Another graduation-day photograph together",
+    note: "One for the memories",
   },
 ];
 
@@ -108,7 +148,7 @@ function Photo({ src, alt, className = "" }) {
       className={className}
       src={src}
       alt={alt}
-      loading="lazy"
+      loading="eager"
       onError={() => setFailed(true)}
     />
   );
@@ -220,6 +260,164 @@ function IntroCarousel() {
   );
 }
 
+function MemoryBook({ memories }) {
+  // Each spread contains two photographs. The turning leaf carries the
+  // outgoing page on its front and the next photograph on its reverse.
+  const [spread, setSpread] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const [turning, setTurning] = useState(false);
+  const [turningItem, setTurningItem] = useState(null);
+  const [turningBackItem, setTurningBackItem] = useState(null);
+  const [turningBackIndex, setTurningBackIndex] = useState(0);
+  const [pendingSpread, setPendingSpread] = useState(null);
+  const total = memories.length;
+  const spreadCount = Math.ceil(total / 2);
+  const leftIndex = (spread * 2) % total;
+  const rightIndex = Math.min(leftIndex + 1, total - 1);
+  const left = memories[leftIndex];
+  const right = memories[rightIndex];
+
+  // While turning forward, keep the old left page in place and put the
+  // destination's right page underneath. The reverse of the moving leaf is
+  // the destination's left page. This prevents the new left image appearing
+  // before the paper has physically crossed the spine.
+  // Forward: the next spread's right page sits underneath the turning leaf.
+  // Backward: the previous spread's left page is revealed underneath, while
+  // the current right page stays in place until the leaf lands on it.
+  const visibleLeft =
+    turning && turn < 0 && pendingSpread !== null
+      ? memories[pendingSpread * 2]
+      : left;
+  const visibleLeftIndex =
+    turning && turn < 0 && pendingSpread !== null
+      ? pendingSpread * 2
+      : leftIndex;
+
+  const visibleRight =
+    turning && turn > 0 && pendingSpread !== null
+      ? memories[Math.min(pendingSpread * 2 + 1, total - 1)]
+      : right;
+  const visibleRightIndex =
+    turning && turn > 0 && pendingSpread !== null
+      ? Math.min(pendingSpread * 2 + 1, total - 1)
+      : rightIndex;
+
+  const changePage = (direction) => {
+    if (turning || spreadCount < 2) return;
+    const destination = (spread + direction + spreadCount) % spreadCount;
+    const destinationLeft = destination * 2;
+    const destinationRight = Math.min(destinationLeft + 1, total - 1);
+
+    setTurningItem(direction > 0 ? right : left);
+    const reverseIndex = direction > 0 ? destinationLeft : destinationRight;
+    setTurningBackItem(memories[reverseIndex]);
+    setTurningBackIndex(reverseIndex);
+    setPendingSpread(destination);
+    setTurn(direction);
+    setTurning(true);
+  };
+
+  const PageContent = ({ item, number }) => (
+    <>
+      <span className="memory-page-number">
+        {String(number + 1).padStart(2, "0")}
+      </span>
+      <div className="memory-book-photo">
+        <Photo src={item.src} alt={item.alt} />
+      </div>
+      <figcaption>{item.note}</figcaption>
+    </>
+  );
+
+  return (
+    <div className="memory-book-wrap">
+      <div
+        className="memory-book"
+        aria-label={`Memory book, spread ${spread + 1} of ${spreadCount}`}
+      >
+        <div className="memory-book-spread">
+          <figure className="memory-book-page memory-book-page--left">
+            <PageContent item={visibleLeft} number={visibleLeftIndex} />
+          </figure>
+          <figure className="memory-book-page memory-book-page--right">
+            <PageContent item={visibleRight} number={visibleRightIndex} />
+          </figure>
+          {turning && turningItem && turningBackItem && (
+            <motion.figure
+              key={`${spread}-${turn}`}
+              className={`memory-book-leaf ${turn < 0 ? "is-turning-back" : ""}`}
+              initial={{ rotateY: 0 }}
+              animate={{ rotateY: turn > 0 ? -180 : 180 }}
+              transition={{ duration: 0.82, ease: [0.45, 0.05, 0.2, 1] }}
+              onAnimationComplete={() => {
+                setSpread(pendingSpread);
+                setTurning(false);
+                setTurningItem(null);
+                setTurningBackItem(null);
+                setPendingSpread(null);
+              }}
+              style={{
+                transformOrigin: turn > 0 ? "left center" : "right center",
+                transformPerspective: 2200,
+              }}
+            >
+              <div className="memory-book-leaf-front">
+                <PageContent
+                  item={turningItem}
+                  number={turn > 0 ? rightIndex : leftIndex}
+                />
+              </div>
+              <div className="memory-book-leaf-back">
+                <PageContent item={turningBackItem} number={turningBackIndex} />
+              </div>
+            </motion.figure>
+          )}
+        </div>
+      </div>
+      <div className="memory-book-controls">
+        <button
+          type="button"
+          onClick={() => changePage(-1)}
+          aria-label="Turn to previous spread"
+          disabled={turning}
+        >
+          ←
+        </button>
+        <div
+          className="memory-book-progress"
+          aria-label={`Spread ${spread + 1} of ${spreadCount}`}
+        >
+          {Array.from({ length: spreadCount }, (_, index) => (
+            <button
+              type="button"
+              key={index}
+              className={index === spread ? "is-active" : ""}
+              onClick={() => {
+                if (!turning) setSpread(index);
+              }}
+              aria-label={`Go to spread ${index + 1}`}
+            />
+          ))}
+        </div>
+        <span className="memory-book-count">
+          {String(leftIndex + 1).padStart(2, "0")}–
+          {String(Math.min(leftIndex + 2, total)).padStart(2, "0")} /{" "}
+          {String(total).padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          onClick={() => changePage(1)}
+          aria-label="Turn to next spread"
+          disabled={turning}
+        >
+          →
+        </button>
+      </div>
+      <p className="memory-book-hint">A few pages from our little story</p>
+    </div>
+  );
+}
+
 function App() {
   const [letterOpen, setLetterOpen] = useState(false);
 
@@ -286,8 +484,8 @@ function App() {
             <div className="intro-note">
               <span className="intro-note-label">A LITTLE NOTE FOR YOU</span>
               <p>
-                Today is a day to celebrate you — your laugh, your kindness,
-                your little quirks, and all the things that make you, you.
+                Today is a day to celebrate you — your laugh, your kindness, and
+                all the things that make you, you.
               </p>
               <span className="intro-caption">
                 A little reminder of how lovely you are.
@@ -319,25 +517,7 @@ function App() {
           </p>
         </div>
 
-        <div className="memory-grid">
-          {memories.map((item, index) => (
-            <motion.figure
-              key={item.src}
-              className="memory-card"
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: (index % 3) * 0.08 }}
-            >
-              <Photo src={item.src} alt={item.alt} />
-
-              <figcaption>
-                <span>{item.note}</span>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </div>
+        <MemoryBook memories={memories} />
       </section>
 
       {/* LETTER + BIRTHDAY FILM */}
@@ -350,7 +530,7 @@ function App() {
             <div className="letter-panel-content">
               <Heart className="letter-flower" size={25} strokeWidth={1.5} />
 
-              <p className="eyebrow">A LITTLE SOMETHING FROM ME</p>
+              {/* <p className="eyebrow">A LITTLE SOMETHING FROM ME</p> */}
 
               <h2>
                 Just a little
@@ -382,18 +562,40 @@ function App() {
                     exit={{ opacity: 0, height: 0, y: 12 }}
                     transition={{ duration: 0.55, ease: "easeInOut" }}
                   >
-                    <p>My dear Davee,</p>
+                    <p>My love,</p>
+
+                    <p>Happy birthday, beautiful. ❤️</p>
 
                     <p>
-                      Happy birthday, beautiful. I hope this year brings you the
-                      kind of happiness that stays, the kind of moments you wish
-                      would last a little longer, and all the little things your
-                      heart has been hoping for.
+                      I hope you know just how special you are, not only today,
+                      but in all the little moments in between. I hope this new
+                      year of your life brings you endless reasons to smile,
+                      quiet moments of happiness, dreams that slowly find their
+                      way to you, and memories you'll wish you could relive over
+                      and over again.
                     </p>
 
                     <p>
-                      Keep being wonderfully, unapologetically you. You deserve
-                      to feel celebrated today and every day.
+                      I hope you never lose the little things that make you you
+                      - your smile, your kindness, and the way you make even
+                      ordinary moments feel a little more special.
+                    </p>
+
+                    <p>
+                      And whenever life gets difficult, I hope you remember how
+                      loved, appreciated and deserving of happiness you are. You
+                      deserve all the beautiful things life has to offer.
+                    </p>
+
+                    <p>
+                      Here's to more smiles, more adventures, more little
+                      moments, and a year that's as lovely as you are.
+                    </p>
+
+                    <p>
+                      Keep being the lovely soul you are. I hope life always
+                      gives you reasons to smile, and reminds you just how
+                      special you are — today and every day. ♡
                     </p>
 
                     <p className="letter-signoff">With love, always ♡</p>
@@ -456,18 +658,35 @@ function App() {
         </h2>
 
         <p className="closing-note">
-          Happy birthday, Daveena. Here's to more smiles, more adventures, and a
-          year full of beautiful things.
+          May you find happiness in the little things, courage in the big
+          moments, and countless reasons to smile along the way. You deserve a
+          beautiful year, My Love.
         </p>
 
-        <div className="closing-heart">♡</div>
+        <div className="closing-heart" aria-hidden="true">
+          ♡
+        </div>
 
-        <span className="closing-date">01 · 01 · A BRAND NEW CHAPTER</span>
+        <p className="closing-signoff">
+          And this is just another little reminder of how special you are.
+        </p>
+
+        <span className="closing-date">
+          JANUARY 01, 2027 · A BRAND NEW CHAPTER
+        </span>
+
+        <button
+          className="closing-revisit"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <span aria-hidden="true">↗</span>
+          Relive your little birthday story
+        </button>
       </section>
 
       <footer>
         <span>MADE ESPECIALLY FOR DAVEE</span>
-        <span>WITH LOVE · JANUARY 1ST</span>
+        <span>WITH LOVE, ALWAYS ♡</span>
       </footer>
     </main>
   );
