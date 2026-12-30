@@ -381,7 +381,24 @@ background-position: 43% bottom; }
   .intro-note { margin: 25px 0 0; }
   .intro-portrait { width: min(100%, 480px); justify-self: center; }
   .intro-portrait img { height: min(118vw, 540px); }
-  .gallery-heading { margin: 36px 0 35px; }
+    .gallery-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    margin: 35px 0 40px;
+  }
+
+  .gallery-heading h2,
+  .gallery-heading p {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
   .favourites-grid { grid-template-columns: 1fr 1fr; gap: 30px 14px; }
   .favourite-2 { margin-top: 38px; }
   .favourite-3 { margin-top: -12px; }
@@ -1267,5 +1284,56 @@ background-position: 43% bottom; }
   .memory-book-page:hover .memory-book-photo img {
     transform: scale(1.035);
     filter: saturate(1.08);
+  }
+}
+
+/* Mobile carousel — centre the main portrait */
+@media (max-width: 600px) {
+  .intro-carousel {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0 34px 32px;
+    gap: 0;
+  }
+
+  .carousel-main {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%, 260px);
+    margin: 0 auto;
+  }
+
+  .carousel-main img,
+  .carousel-main .photo-placeholder {
+    display: block;
+    width: 100%;
+    height: min(118vw, 460px);
+    object-fit: cover;
+    object-position: center 25%;
+  }
+
+  .carousel-side {
+    display: none;
+  }
+
+  .carousel-prev {
+    left: 0;
+  }
+
+  .carousel-next {
+    right: 0;
+  }
+
+  .carousel-arrow {
+    top: 43%;
+  }
+
+  .carousel-pagination {
+    bottom: 0;
   }
 }

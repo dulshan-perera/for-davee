@@ -684,9 +684,7 @@ function App() {
           className="closing-revisit"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          <span className="closing-revisit-arrow" aria-hidden="true">
-            ↗
-          </span>
+          <span className="closing-revisit-arrow" aria-hidden="true"></span>
           Relive your little birthday story
         </button>
       </section>
