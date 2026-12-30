@@ -169,32 +169,37 @@ function IntroCarousel() {
     {
       src: "/gallery/davee-gallery-02.jpg",
       alt: "Daveena in a white dress",
-      note: "A little sunshine",
+      note: "A little glamour",
     },
     {
       src: "/gallery/davee-gallery-04.jpg",
-      alt: "Daveena on a casual day out",
-      note: "Effortlessly her",
+      alt: "Daveena enjoying a day out",
+      note: "Effortlessly lovely",
     },
     {
       src: "/gallery/davee-hero-02.png",
-      alt: "Daveena outdoors",
+      alt: "Daveena in a floral dress in the garden",
       note: "A favourite view",
     },
     {
       src: "/gallery/davee-gallery-06.png",
-      alt: "Daveena by the beach",
-      note: "A little magic",
+      alt: "Daveena in a patterned outfit",
+      note: "Beautiful in every moment",
     },
     {
       src: "/gallery/davee-letter-portrait.webp",
-      alt: "Daveena by the beach",
-      note: "A little magic",
+      alt: "Daveena in a red dress",
+      note: "A little elegance",
     },
     {
       src: "/gallery/davee-gallery-11.jpg",
-      alt: "Daveena by the beach",
-      note: "A little magic",
+      alt: "Daveena in a dark outfit",
+      note: "A moment to remember",
+    },
+    {
+      src: "/gallery/davee-gallery-09.jpg",
+      alt: "Daveena in a red outfit",
+      note: "A little sunshine",
     },
   ];
   const [active, setActive] = useState(0);
@@ -679,7 +684,9 @@ function App() {
           className="closing-revisit"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          <span aria-hidden="true">↗</span>
+          <span className="closing-revisit-arrow" aria-hidden="true">
+            ↗
+          </span>
           Relive your little birthday story
         </button>
       </section>

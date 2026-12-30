@@ -140,8 +140,35 @@ background-position: calc(100% + 180px) 0%;
 .gallery-card:nth-child(3n + 2) { margin-top: 58px; }
 .gallery-card:nth-child(3n) { margin-top: 22px; }
 .gallery-card img, .gallery-card .photo-placeholder { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: center; background: #eee4dc; }
-.gallery-card img { transition: transform .65s cubic-bezier(.2,.7,.2,1),filter .5s ease; }
-.gallery-card:hover img { transform: translateY(-4px) scale(1.012); filter: saturate(1.05); }
+.gallery-card {
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
+}
+
+.gallery-card img {
+  transition:
+    transform .65s cubic-bezier(.2,.7,.2,1),
+    filter .5s ease,
+    box-shadow .5s ease;
+  transform-origin: center;
+}
+
+.gallery-card:hover {
+  transform: translateY(-7px);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.035);
+  filter: saturate(1.08);
+  box-shadow: 0 18px 35px rgba(75, 53, 43, .14);
+}
+
+.gallery-card figcaption {
+  transition: color .35s ease;
+}
+
+.gallery-card:hover figcaption {
+  color: var(--rose-dark);
+}
 .gallery-card figcaption, .memory-card figcaption {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   padding-top: 13px; color: var(--muted); font: italic 13px var(--serif);
@@ -297,7 +324,9 @@ background-position: 43% bottom;
 @media (max-width: 420px) {
   :root { --gutter: 20px; }
   .nav { padding-left: 20px; padding-right: 20px; }
-  .hero { min-height: 850px; padding-left: 20px; padding-right: 20px; background-position: 64% bottom; }
+  .hero { min-height: 850px; padding-left: 20px; padding-right: 20px;     align-items: flex-start;
+    background-size: auto 82%;
+background-position: 43% bottom; }
   .hero h1 { font-size: clamp(46px,11.8vw,53px); }
   .hero-foot { left: 20px; right: 20px; font-size: 6px; }
   .section-kicker { gap: 11px; font-size: 7.5px; }
@@ -1164,6 +1193,20 @@ background-position: 43% bottom;
   transition: background 0.3s ease, color 0.3s ease;
 }
 
+.closing-revisit-arrow {
+  display: inline-block;
+  margin-right: 12px;
+  color: var(--rose);
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.closing-revisit:hover .closing-revisit-arrow {
+  transform: translate(3px, -3px);
+}
+
 .closing-revisit:hover {
   background: #b77b85;
   color: #fffaf5;
@@ -1188,5 +1231,41 @@ background-position: 43% bottom;
   .closing-revisit {
     margin-top: 30px;
     font-size: 9px;
+  }
+}
+/* Subtle hover animation for the featured carousel photo */
+.carousel-main {
+  overflow: hidden;
+}
+
+.carousel-main img {
+  transition:
+    transform 500ms cubic-bezier(.2, .7, .2, 1),
+    filter 500ms ease;
+  transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel-main:hover img {
+    transform: scale(1.035);
+    filter: saturate(1.08);
+  }
+}
+/* Subtle hover animation for memory-book photos */
+.memory-book-photo {
+  overflow: hidden;
+}
+
+.memory-book-photo img {
+  transition:
+    transform 550ms cubic-bezier(.2, .7, .2, 1),
+    filter 550ms ease;
+  transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .memory-book-page:hover .memory-book-photo img {
+    transform: scale(1.035);
+    filter: saturate(1.08);
   }
 }
