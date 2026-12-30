@@ -119,15 +119,6 @@ function App() {
 
   return (
     <main>
-      <nav className="nav">
-        <a className="brand" href="#top">
-          for davee <span>♡</span>
-        </a>
-        <a className="nav-link" href="#memories">
-          our little memories <span>↗</span>
-        </a>
-      </nav>
-
       {/* HERO */}
       <section className="hero section" id="top">
         <motion.div
@@ -154,28 +145,6 @@ function App() {
           <a className="text-link" href="#her-world">
             Step into your day <ArrowDown size={15} />
           </a>
-        </motion.div>
-
-        <motion.div
-          className="hero-visual"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9 }}
-        >
-          <div className="hero-frame">
-            <Photo
-              src="/hero/Floral%20Dress%20Beneath%20the%20Arch.jpg"
-              alt="Daveena in her floral dress beneath the arch"
-            />
-          </div>
-
-          <div className="hero-stamp">
-            <span>01</span>
-            <small>JANUARY</small>
-          </div>
-
-          <span className="hero-sparkle sparkle-one">✳</span>
-          <span className="hero-sparkle sparkle-two">✧</span>
         </motion.div>
 
         <div className="hero-foot">
